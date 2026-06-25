@@ -4,6 +4,7 @@ import { WordList } from "@/components/WordList";
 import { useAppSelector } from "@/hooks/useRedux";
 import { initPhonemes } from "@/lib/phonemes";
 import { pronunciationTester } from "@/lib/pronunciation";
+import { Input } from "@/components/ui/input";
 
 function App() {
   const user = useAppSelector((s) => s.user);
@@ -12,6 +13,7 @@ function App() {
     "idle" | "loading" | "ready" | "error"
   >("idle");
   const hasInitiated = useRef(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (user.isFirstVisit || hasInitiated.current) return;
@@ -32,8 +34,8 @@ function App() {
       <UsernameDialog open={user.isFirstVisit} />
 
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between">
-          <div>
+        <div className="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between gap-4">
+          <div className="shrink-0">
             <h1 className="text-lg font-semibold">Eng3K</h1>
             {user.username && (
               <p className="text-xs text-muted-foreground">
@@ -41,7 +43,18 @@ function App() {
               </p>
             )}
           </div>
-          <div className="text-right">
+
+          <div className="flex-1 max-w-xs">
+            <Input
+              type="text"
+              placeholder="Search words..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-8 w-full"
+            />
+          </div>
+
+          <div className="text-right shrink-0">
             <p className="text-sm font-medium">{learnedCount} learned</p>
             <p className="text-xs text-muted-foreground">of 3,000 words</p>
             <div className="mt-1 flex items-center justify-end gap-1.5 min-h-[14px]">
@@ -78,7 +91,7 @@ function App() {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 py-6">
-        {!user.isFirstVisit && <WordList />}
+        {!user.isFirstVisit && <WordList searchQuery={searchQuery} />}
       </main>
     </div>
   );
