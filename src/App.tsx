@@ -6,12 +6,15 @@ import { initPhonemes } from "@/lib/phonemes";
 import { pronunciationTester } from "@/lib/pronunciation";
 import { Input } from "@/components/ui/input";
 
+type InitState = "idle" | "loading" | "ready" | "error"
+
 function App() {
   const user = useAppSelector((s) => s.user);
-  const learnedCount = useAppSelector((s) => s.progress.learnedWords.length);
-  const [initState, setInitState] = useState<
-    "idle" | "loading" | "ready" | "error"
-  >("idle");
+  const learnedCount = useAppSelector((s) => Object.values(s.progress.pronunciationScores)
+    .filter(i => i > 79)
+    .length
+  );
+  const [initState, setInitState] = useState<InitState>("idle");
   const hasInitiated = useRef(false);
   const [searchQuery, setSearchQuery] = useState("");
 

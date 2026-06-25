@@ -48,7 +48,7 @@ export function WordCard({ word }: WordCardProps) {
             </span>
             <Badge variant="outline">{word.partOfSpeech}</Badge>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1 shrink-0 **:hover:cursor-pointer">
             <Button
               variant="ghost"
               size="icon"
