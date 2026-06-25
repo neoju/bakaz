@@ -23,4 +23,5 @@ export interface UserState {
 export interface ProgressState {
   /** Set of word indices that the user has marked as learned */
   learnedWords: number[];
+  pronunciationScores: Record<number, number>;
 }

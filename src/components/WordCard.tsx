@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { Volume2, Check, Turtle } from "lucide-react";
+import { Volume2, Check, Turtle, Mic } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/hooks/useRedux";
 import { toggleLearned } from "@/store/progressSlice";
 import type { Word } from "@/types";
+import { PronunciationTest } from "@/components/PronunciationTest";
 
 interface WordCardProps {
   word: Word;
@@ -19,9 +20,11 @@ export function WordCard({ word, index }: WordCardProps) {
   const isLearned = useAppSelector((s) =>
     s.progress.learnedWords.includes(index)
   );
+  const score = useAppSelector((s) => s.progress.pronunciationScores[index]);
   const [cooldownKey, setCooldownKey] = useState(0);
   const [cooldownSpeed, setCooldownSpeed] = useState(0.75);
   const [showCooldown, setShowCooldown] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
 
   const handleTurtleClick = useCallback(() => {
     const speed = speakWord(word.word, word.audio, "en", 0.75, true);
@@ -89,6 +92,29 @@ export function WordCard({ word, index }: WordCardProps) {
                 <Turtle className="size-5" />
               </Button>
             </div>
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full h-10 w-10 border border-border"
+                onClick={() => setTestOpen(true)}
+                aria-label={`Test pronunciation of ${word.word}`}
+              >
+                <Mic className="size-5" />
+              </Button>
+              {score !== undefined && (
+                <span
+                  className={cn(
+                    "absolute top-0 right-0 w-2 h-2 rounded-full border border-background",
+                    score >= 80
+                      ? "bg-green-500"
+                      : score >= 50
+                      ? "bg-yellow-500"
+                      : "bg-red-500"
+                  )}
+                />
+              )}
+            </div>
             <Button
               variant="outline"
               size="icon"
@@ -116,6 +142,15 @@ export function WordCard({ word, index }: WordCardProps) {
           </div>
         )}
       </CardContent>
+
+      {testOpen && (
+        <PronunciationTest
+          word={word}
+          wordIndex={index}
+          open={testOpen}
+          onOpenChange={setTestOpen}
+        />
+      )}
 
       <style>{`
         @property --progress {

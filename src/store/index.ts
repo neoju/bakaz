@@ -4,12 +4,17 @@ import { progressReducer } from "./progressSlice";
 
 const STORAGE_KEY = "eng3k_state";
 
-function loadState(): { user: { username: string | null; isFirstVisit: boolean }; progress: { learnedWords: number[] } } | undefined {
+function loadState(): { user: { username: string | null; isFirstVisit: boolean }; progress: { learnedWords: number[]; pronunciationScores: Record<number, number> } } | undefined {
   try {
     const serialized = localStorage.getItem(STORAGE_KEY);
     if (serialized === null) return undefined;
-    return JSON.parse(serialized);
-  } catch {
+    const parsed = JSON.parse(serialized);
+    if (parsed && parsed.progress && !parsed.progress.pronunciationScores) {
+      parsed.progress.pronunciationScores = {};
+    }
+    return parsed;
+  } catch (err) {
+    console.error("Failed to load state from localStorage:", err);
     return undefined;
   }
 }
@@ -21,8 +26,8 @@ function saveState(state: RootState) {
       progress: state.progress,
     });
     localStorage.setItem(STORAGE_KEY, serialized);
-  } catch {
-    // ignore write errors
+  } catch (err) {
+    console.error("Failed to save state to localStorage:", err);
   }
 }
 

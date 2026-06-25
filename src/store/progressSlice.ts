@@ -3,6 +3,7 @@ import type { ProgressState } from "@/types";
 
 const initialState: ProgressState = {
   learnedWords: [],
+  pronunciationScores: {},
 };
 
 const progressSlice = createSlice({
@@ -18,8 +19,15 @@ const progressSlice = createSlice({
         state.learnedWords.splice(pos, 1);
       }
     },
+    recordPronunciationScore(state, action: PayloadAction<{ index: number; score: number }>) {
+      const { index, score } = action.payload;
+      const currentScore = state.pronunciationScores[index];
+      if (currentScore === undefined || score > currentScore) {
+        state.pronunciationScores[index] = score;
+      }
+    },
   },
 });
 
-export const { toggleLearned } = progressSlice.actions;
+export const { toggleLearned, recordPronunciationScore } = progressSlice.actions;
 export const progressReducer = progressSlice.reducer;
