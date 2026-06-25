@@ -117,15 +117,6 @@ export function PronunciationTest({
     };
   }, [open, stopRecording]);
 
-  useEffect(() => {
-    if (result?.score === 100) {
-      const timer = setTimeout(() => {
-        onOpenChange(false);
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [result, onOpenChange]);
-
   const startRecording = async () => {
     setError(null);
     setResult(null);
