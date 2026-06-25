@@ -24,6 +24,9 @@ const progressSlice = createSlice({
       const currentScore = state.pronunciationScores[index];
       if (currentScore === undefined || score > currentScore) {
         state.pronunciationScores[index] = score;
+        if (score > 80 && !state.learnedWords.includes(index)) {
+          state.learnedWords.push(index);
+        }
       }
     },
   },

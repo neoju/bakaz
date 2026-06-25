@@ -1,12 +1,11 @@
 import { useState, useCallback } from "react";
-import { Volume2, Check, Turtle, Mic } from "lucide-react";
+import { Volume2, Turtle, Mic } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { speakWord, RAPID_GAP_MS, RESET_DELAY_MS } from "@/lib/tts";
 import { cn } from "@/lib/utils";
-import { useAppDispatch, useAppSelector } from "@/hooks/useRedux";
-import { toggleLearned } from "@/store/progressSlice";
+import { useAppSelector } from "@/hooks/useRedux";
 import type { Word } from "@/types";
 import { PronunciationTest } from "@/components/PronunciationTest";
 
@@ -16,11 +15,10 @@ interface WordCardProps {
 }
 
 export function WordCard({ word, index }: WordCardProps) {
-  const dispatch = useAppDispatch();
+  const score = useAppSelector((s) => s.progress.pronunciationScores[index]);
   const isLearned = useAppSelector((s) =>
     s.progress.learnedWords.includes(index)
   );
-  const score = useAppSelector((s) => s.progress.pronunciationScores[index]);
   const [cooldownKey, setCooldownKey] = useState(0);
   const [cooldownSpeed, setCooldownSpeed] = useState(0.75);
   const [showCooldown, setShowCooldown] = useState(false);
@@ -40,7 +38,7 @@ export function WordCard({ word, index }: WordCardProps) {
   const cooldownDuration = cooldownSpeed <= 0.5 ? RESET_DELAY_MS : RAPID_GAP_MS;
 
   return (
-    <Card>
+    <Card className={cn(isLearned && "bg-green-50")}>
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -109,24 +107,12 @@ export function WordCard({ word, index }: WordCardProps) {
                     score >= 80
                       ? "bg-green-500"
                       : score >= 50
-                      ? "bg-yellow-500"
-                      : "bg-red-500"
+                        ? "bg-yellow-500"
+                        : "bg-red-500"
                   )}
                 />
               )}
             </div>
-            <Button
-              variant="outline"
-              size="icon"
-              className={cn(
-                "rounded-full h-10 w-10",
-                isLearned && "border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
-              )}
-              onClick={() => dispatch(toggleLearned(index))}
-              aria-label={isLearned ? "Mark as unlearned" : "Mark as learned"}
-            >
-              <Check className="size-5" />
-            </Button>
           </div>
         </div>
 
