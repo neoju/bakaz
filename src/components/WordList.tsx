@@ -10,7 +10,9 @@ export function WordList() {
   const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const loaderRef = useRef<HTMLDivElement>(null);
-  const learnedWords = useAppSelector((s) => s.progress.learnedWords);
+  const learnedCount = useAppSelector((s) =>
+    Object.values(s.progress.pronunciationScores).filter((score) => score > 79).length
+  );
 
   // Lazy load words.json from public folder
   useEffect(() => {
@@ -61,15 +63,15 @@ export function WordList() {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between px-1">
         <p className="text-sm text-muted-foreground">
-          {learnedWords.length} of {words.length} words learned
+          {learnedCount} of {words.length} words learned
         </p>
         <p className="text-sm text-muted-foreground">
           Showing {visibleCount} of {words.length}
         </p>
       </div>
 
-      {visibleWords.map((word, idx) => (
-        <WordCard key={idx} word={word} index={idx} />
+      {visibleWords.map((word) => (
+        <WordCard key={word.id} word={word} />
       ))}
 
       {visibleCount < words.length && (

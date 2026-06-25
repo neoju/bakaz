@@ -21,14 +21,14 @@ import type { Word } from "@/types";
 
 interface PronunciationTestProps {
   word: Word;
-  wordIndex: number;
+  wordId: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function PronunciationTest({
   word,
-  wordIndex,
+  wordId,
   open,
   onOpenChange,
 }: PronunciationTestProps) {
@@ -169,7 +169,7 @@ export function PronunciationTest({
             setResult(evalResult);
             dispatch(
               recordPronunciationScore({
-                index: wordIndex,
+                wordId,
                 score: evalResult.score,
               }),
             );

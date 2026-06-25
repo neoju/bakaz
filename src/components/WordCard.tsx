@@ -11,14 +11,11 @@ import { PronunciationTest } from "@/components/PronunciationTest";
 
 interface WordCardProps {
   word: Word;
-  index: number;
 }
 
-export function WordCard({ word, index }: WordCardProps) {
-  const score = useAppSelector((s) => s.progress.pronunciationScores[index]);
-  const isLearned = useAppSelector((s) =>
-    s.progress.learnedWords.includes(index)
-  );
+export function WordCard({ word }: WordCardProps) {
+  const score = useAppSelector((s) => s.progress.pronunciationScores[word.id]);
+  const isLearned = (score ?? 0) > 79;
   const [cooldownKey, setCooldownKey] = useState(0);
   const [cooldownSpeed, setCooldownSpeed] = useState(0.75);
   const [showCooldown, setShowCooldown] = useState(false);
@@ -43,7 +40,7 @@ export function WordCard({ word, index }: WordCardProps) {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-xs text-muted-foreground font-mono w-8 shrink-0">
-              {index + 1}
+              {word.id + 1}
             </span>
             <h3 className="text-lg font-semibold truncate">{word.word}</h3>
             <span className="text-sm text-muted-foreground shrink-0">
@@ -132,7 +129,7 @@ export function WordCard({ word, index }: WordCardProps) {
       {testOpen && (
         <PronunciationTest
           word={word}
-          wordIndex={index}
+          wordId={word.id}
           open={testOpen}
           onOpenChange={setTestOpen}
         />

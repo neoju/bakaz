@@ -1,4 +1,5 @@
 export interface Word {
+  id: number;
   /** The English word */
   word: string;
   /** Phonetic transcription */
